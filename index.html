@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Миндаль — Кофейня и ремесленная пекарня</title>
+  <meta name="description" content="Уютная городская кофейня и ремесленная пекарня «Миндаль». Свежая обжарка, авторские напитки, тёплая выпечка и тихий зал для работы и встреч." />
+
+  <!-- Google Fonts: Cormorant Garamond (классическая антиква) + Manrope (чистый гротеск) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Настройка Tailwind и палитры -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: 'var(--bg-cream)',
+            sand: 'var(--bg-sand)',
+            surface: 'var(--bg-surface)',
+            sage: 'var(--accent-sage)',
+            'sage-dark': 'var(--accent-sage-dark)',
+            rose: 'var(--accent-rose)',
+            'rose-soft': 'var(--accent-rose-soft)',
+            espresso: 'var(--text-primary)',
+            mocha: 'var(--text-secondary)',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Manrope"', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            soft: '0 10px 30px -10px rgba(51, 39, 36, 0.08)',
+            card: '0 16px 40px -16px rgba(51, 39, 36, 0.1)',
+            float: '0 20px 50px -12px rgba(51, 39, 36, 0.16)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* ================================
+       CSS-переменные палитры и дизайна
+       ================================ */
+    :root {
+      --bg-cream: #FAF6F0;
+      --bg-sand: #F2EAE0;
+      --bg-surface: #FFFFFF;
+      --accent-sage: #7E9486;
+      --accent-sage-dark: #687E70;
+      --accent-rose: #C9958A;
+      --accent-rose-soft: #EBDAD6;
+      --text-primary: #332724;
+      --text-secondary: #6C5C56;
+      --border-subtle: 1px solid rgba(51, 39, 36, 0.08);
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-xl: 28px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-cream);
+      color: var(--text-primary);
+      font-family: 'Manrope', system-ui, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Тонкие границы и карточки */
+    .border-subtle {
+      border: var(--border-subtle);
+    }
+
+    .card-surface {
+      background-color: var(--bg-surface);
+      border: var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 12px 32px -18px rgba(51, 39, 36, 0.12);
+    }
+
+    /* Арочная рамка для главного фото */
+    .hero-arch {
+      border-radius: 240px 240px 28px 28px;
+      overflow: hidden;
+      border: 8px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 24px 60px -20px rgba(51, 39, 36, 0.18);
+    }
+
+    /* Анимация появления секций (контент остаётся видимым по умолчанию, плавное усиление через класс) */
+    .reveal {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.will-animate {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Стили для активной вкладки фильтра меню */
+    .filter-btn {
+      transition: all 0.25s ease;
+    }
+    .filter-btn.active {
+      background-color: var(--text-primary);
+      color: #FAF6F0;
+      border-color: var(--text-primary);
+      box-shadow: 0 8px 20px -8px rgba(51, 39, 36, 0.35);
+    }
+
+    /* Корзина Drawer */
+    .drawer-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .drawer-panel {
+      transform: translateX(100%);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .drawer-panel.open {
+      transform: translateX(0);
+    }
+
+    /* Лайтбокс */
+    .lightbox-modal {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .lightbox-modal.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Мягкое масштабирование изображений в галерее */
+    .gallery-item img {
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .gallery-item:hover img {
+      transform: scale(1.05);
+    }
+
+    /* Красивый скроллбар для корзины */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(51, 39, 36, 0.16);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="bg-cream text-espresso selection:bg-rose-soft selection:text-espresso">
+
+  <!-- ================================
+       1. ЛИПКАЯ ШАПКА (HEADER)
+       ================================ -->
+  <header id="site-header" class="sticky top-0 z-40 w-full transition-all duration-300 bg-cream/90 backdrop-blur-md border-b border-espresso/[0.06]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+      
+      <!-- Логотип -->
+      <a href="#top" class="flex items-center gap-2.5 group shrink-0" aria-label="Миндаль — На главную">
+        <span class="w-10 h-10 rounded-full bg-sand border-subtle flex items-center justify-center text-espresso group-hover:bg-sage group-hover:text-white transition-colors duration-300">
+          <!-- Минималистичная SVG-иконка кофейного зерна -->
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3C7.5 3 4 7 4 12s3.5 9 8 9 8-4 8-9-3.5-9-8-9z"/>
+            <path d="M12 3c-2 3.5-2 6 0 9s2 5.5 0 9"/>
+          </svg>
+        </span>
+        <div class="flex flex-col leading-none">
+          <span class="font-serif text-2xl sm:text-[26px] font-semibold tracking-tight text-espresso">Миндаль</span>
+          <span class="text-[10px] uppercase tracking-[0.18em] text-mocha mt-0.5">кофейня · пекарня</span>
+        </div>
+      </a>
+
+      <!-- Десктопная навигация -->
+      <nav class="hidden lg:flex items-center gap-7 text-[15px] font-medium text-mocha" aria-label="Основная навигация">
+        <a href="#about" class="hover:text-espresso transition-colors">О нас</a>
+        <a href="#menu" class="hover:text-espresso transition-colors">Меню</a>
+        <a href="#atmosphere" class="hover:text-espresso transition-colors">Атмосфера</a>
+        <a href="#reviews" class="hover:text-espresso transition-colors">Отзывы</a>
+        <a href="#contacts" class="hover:text-espresso transition-colors">Контакты</a>
+      </nav>
+
+      <!-- Правые действия -->
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <!-- Кнопка корзины -->
+        <button id="cart-toggle-btn" type="button" class="relative inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface border-subtle text-espresso hover:bg-sand transition-colors" aria-label="Открыть корзину предзаказа">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
+            <path d="M3 6h18"/>
+            <path d="M16 10a4 4 0 0 1-8 0"/>
+          </svg>
+          <span id="cart-badge" class="hidden absolute -top-1 -right-1 min-w-[20px] h-5 px-1.5 rounded-full bg-rose text-white text-[11px] font-bold flex items-center justify-center shadow-sm">0</span>
+        </button>
+
+        <!-- Кнопка бронирования (десктоп/планшет) -->
+        <a href="#booking" class="hidden sm:inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-sage text-white text-sm font-semibold hover:bg-sage-dark transition-all shadow-sm hover:shadow">
+          Забронировать столик
+        </a>
+
+        <!-- Кнопка бургер-меню (мобильные) -->
+        <button id="mobile-menu-btn" type="button" class="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface border-subtle text-espresso hover:bg-sand transition-colors" aria-label="Открыть меню навигации" aria-expanded="false">
+          <svg id="burger-icon" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7"/>
+            <line x1="4" y1="12" x2="20" y2="12"/>
+            <line x1="4" y1="17" x2="20" y2="17"/>
+          </svg>
+          <svg id="close-burger-icon" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <line x1="6" y1="6" x2="18" y2="18"/>
+            <line x1="18" y1="6" x2="6" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Выпадающее мобильное меню -->
+    <div id="mobile-menu" class="lg:hidden hidden bg-cream border-b border-espresso/[0.08] px-4 pt-2 pb-6 shadow-soft">
+      <nav class="flex flex-col gap-1 text-base font-medium text-espresso">
+        <a href="#about" class="mobile-nav-link px-4 py-3 rounded-2xl hover:bg-sand transition-colors">О нас</a>
+        <a href="#menu" class="mobile-nav-link px-4 py-3 rounded-2xl hover:bg-sand transition-colors">Меню</a>
+        <a href="#atmosphere" class="mobile-nav-link px-4 py-3 rounded-2xl hover:bg-sand transition-colors">Атмосфера</a>
+        <a href="#reviews" class="mobile-nav-link px-4 py-3 rounded-2xl hover:bg-sand transition-colors">Отзывы</a>
+        <a href="#contacts" class="mobile-nav-link px-4 py-3 rounded-2xl hover:bg-sand transition-colors">Контакты</a>
+        <a href="#booking" class="mobile-nav-link mt-2 text-center px-5 py-3.5 rounded-full bg-sage text-white font-semibold hover:bg-sage-dark transition-colors">
+          Забронировать столик
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ================================
+         2. ГЛАВНЫЙ ЭКРАН (HERO)
+         ================================ -->
+    <section class="relative pt-10 pb-16 sm:pt-14 sm:pb-24 lg:pt-20 lg:pb-28 overflow-hidden">
+      <!-- Деликатные декоративные пятна в пастельных тонах -->
+      <div class="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full bg-rose-soft/45 blur-3xl"></div>
+      <div class="pointer-events-none absolute top-1/3 -right-24 w-80 h-80 rounded-full bg-sage/15 blur-3xl"></div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+          
+          <!-- Левая колонка: текст -->
+          <div class="lg:col-span-6 space-y-6 sm:space-y-8 reveal">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sand border-subtle text-xs font-semibold tracking-wider uppercase text-mocha">
+              <span class="w-1.5 h-1.5 rounded-full bg-rose"></span>
+              Кофейня и ремесленная пекарня
+            </div>
+
+            <h1 class="font-serif text-[44px] sm:text-6xl lg:text-[68px] font-semibold leading-[1.06] tracking-tight text-espresso">
+              Уютная классика <br class="hidden sm:block" />
+              в <span class="italic font-medium text-sage-dark">каждой чашке</span>
+            </h1>
+
+            <p class="text-base sm:text-lg text-mocha leading-relaxed max-w-xl">
+              Варим спешелти-зерно свежей обжарки, каждое утро достаём из печи тёплые сливочные круассаны и создаём тихое пространство для ваших утренних ритуалов и неспешных встреч.
+            </p>
+
+            <!-- Кнопки действий -->
+            <div class="flex flex-wrap items-center gap-3.5 pt-1">
+              <a href="#menu" class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-espresso text-cream text-sm sm:text-[15px] font-semibold hover:bg-[#4A3A35] transition-all shadow-soft">
+                Смотреть меню
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </a>
+              <a href="#booking" class="inline-flex items-center justify-center px-7 py-3.5 rounded-full bg-surface border border-espresso/15 text-espresso text-sm sm:text-[15px] font-semibold hover:bg-sand transition-colors">
+                Забронировать столик
+              </a>
+            </div>
+
+            <!-- 3 преимущества в строку -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-espresso/[0.08]">
+              <div class="flex items-center gap-2.5 text-sm text-mocha">
+                <span class="w-7 h-7 rounded-full bg-sage/15 text-sage-dark flex items-center justify-center shrink-0">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </span>
+                Свежая обжарка каждую неделю
+              </div>
+              <div class="flex items-center gap-2.5 text-sm text-mocha">
+                <span class="w-7 h-7 rounded-full bg-rose-soft/80 text-rose flex items-center justify-center shrink-0">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </span>
+                Выпечка с 08:00 из печи
+              </div>
+              <div class="flex items-center gap-2.5 text-sm text-mocha">
+                <span class="w-7 h-7 rounded-full bg-sand text-espresso flex items-center justify-center shrink-0">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </span>
+                Быстрый Wi-Fi и розетки
+              </div>
+            </div>
+          </div>
+
+          <!-- Правая колонка: арочное фото с плавающей карточкой рейтинга -->
+          <div class="lg:col-span-6 flex justify-center lg:justify-end relative reveal">
+            <div class="relative w-full max-w-[460px]">
+              <div class="hero-arch aspect-[4/5] w-full bg-sand relative">
+                <img
+                  src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1000&q=85"
+                  alt="Утренний латте-арт в керамической чашке в кофейне Миндаль"
+                  class="w-full h-full object-cover"
+                  onerror="handleImgFallback(this, 'Утренний латте-арт', '#EBDAD6', '#FAF6F0')"
+                />
+              </div>
+
+              <!-- Плавающая карточка рейтинга -->
+              <div class="absolute -bottom-5 left-4 sm:-left-8 bg-surface/95 backdrop-blur-md border-subtle rounded-2xl px-5 py-3.5 shadow-float flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-xl bg-rose-soft/70 flex items-center justify-center text-rose font-serif text-xl font-bold">
+                  4.9
+                </div>
+                <div>
+                  <div class="flex items-center gap-0.5 text-amber-500 text-sm leading-none" aria-label="Рейтинг 4.9 из 5">
+                    ★★★★★
+                  </div>
+                  <p class="text-xs font-semibold text-espresso mt-1">340+ отзывов гостей</p>
+                  <p class="text-[11px] text-mocha">ул. Садовая, 14</p>
+                </div>
+              </div>
+
+              <!-- Небольшой декоративный бейдж сверху справа -->
+              <div class="hidden sm:flex absolute top-8 -right-6 bg-sage text-white rounded-full px-4 py-2 text-xs font-semibold shadow-soft items-center gap-1.5">
+                <span>Открыты сегодня</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-white/80"></span>
+                <span>до 22:00</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================
+         3. О НАС (ФИЛОСОФИЯ И ЦИФРЫ)
+         ================================ -->
+    <section id="about" class="py-16 sm:py-24 bg-sand/55 border-y border-espresso/[0.06]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          
+          <!-- Фото интерьера слева -->
+          <div class="lg:col-span-6 reveal">
+            <div class="rounded-[28px] overflow-hidden border-[6px] border-white shadow-card aspect-[4/3] bg-sand">
+              <img
+                src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=1000&q=85"
+                alt="Светлый и уютный интерьер кофейни Миндаль"
+                class="w-full h-full object-cover"
+                onerror="handleImgFallback(this, 'Интерьер кофейни «Миндаль»', '#DDE5DF', '#FAF6F0')"
+              />
+            </div>
+          </div>
+
+          <!-- Текст и факты справа -->
+          <div class="lg:col-span-6 space-y-6 reveal">
+            <span class="text-xs font-bold uppercase tracking-[0.18em] text-sage-dark">Наша философия</span>
+            <h2 class="font-serif text-3xl sm:text-5xl font-semibold text-espresso leading-tight">
+              Место, где утро начинается <span class="italic font-medium text-rose">неспешно</span>
+            </h2>
+            <p class="text-mocha leading-relaxed text-[15px] sm:text-base">
+              «Миндаль» — это небольшая городская кофейня с собственной пекарней. Мы любим честный вкус, спокойный свет, тёплую керамику и детали, к которым хочется возвращаться снова и снова.
+            </p>
+
+            <!-- 3 факта -->
+            <div class="space-y-4 pt-2">
+              <div class="flex items-start gap-4 p-4 rounded-2xl bg-surface/80 border-subtle">
+                <span class="w-10 h-10 rounded-xl bg-sage/15 text-sage-dark flex items-center justify-center shrink-0 font-serif text-lg font-bold">01</span>
+                <div>
+                  <h3 class="font-semibold text-espresso text-[15px]">Свежее зерно класса спешелти</h3>
+                  <p class="text-sm text-mocha mt-0.5">Сотрудничаем с локальными обжарщиками и подбираем лоты из Эфиопии, Колумбии и Бразилии.</p>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-4 p-4 rounded-2xl bg-surface/80 border-subtle">
+                <span class="w-10 h-10 rounded-xl bg-rose-soft/80 text-rose flex items-center justify-center shrink-0 font-serif text-lg font-bold">02</span>
+                <div>
+                  <h3 class="font-semibold text-espresso text-[15px]">Ремесленная выпечка каждое утро</h3>
+                  <p class="text-sm text-mocha mt-0.5">Слоёное тесто на сливочном масле 82,5%, натуральная ваниль и никаких готовых смесей.</p>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-4 p-4 rounded-2xl bg-surface/80 border-subtle">
+                <span class="w-10 h-10 rounded-xl bg-sand text-espresso flex items-center justify-center shrink-0 font-serif text-lg font-bold">03</span>
+                <div>
+                  <h3 class="font-semibold text-espresso text-[15px]">Тихий зал для работы и встреч</h3>
+                  <p class="text-sm text-mocha mt-0.5">Мягкие кресла, нейтральный джаз на фоне, стабильный Wi-Fi и удобные столики у окна.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Ключевые цифры -->
+            <div class="grid grid-cols-3 gap-3 sm:gap-4 pt-3">
+              <div class="bg-surface border-subtle rounded-2xl p-4 text-center shadow-sm">
+                <div class="font-serif text-2xl sm:text-3xl font-bold text-espresso">8 лет</div>
+                <div class="text-xs text-mocha mt-1">влюбляем в кофе</div>
+              </div>
+              <div class="bg-surface border-subtle rounded-2xl p-4 text-center shadow-sm">
+                <div class="font-serif text-2xl sm:text-3xl font-bold text-espresso">12 сортов</div>
+                <div class="text-xs text-mocha mt-1">зерна и чая</div>
+              </div>
+              <div class="bg-surface border-subtle rounded-2xl p-4 text-center shadow-sm">
+                <div class="font-serif text-2xl sm:text-3xl font-bold text-espresso">40+</div>
+                <div class="text-xs text-mocha mt-1">десертов в меню</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================
+         4. ИНТЕРАКТИВНОЕ МЕНЮ С ФИЛЬТРАМИ
+         ================================ -->
+    <section id="menu" class="py-16 sm:py-24">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <!-- Заголовок секции -->
+        <div class="text-center max-w-2xl mx-auto space-y-3 reveal">
+          <span class="text-xs font-bold uppercase tracking-[0.18em] text-sage-dark">Наше меню</span>
+          <h2 class="font-serif text-3xl sm:text-5xl font-semibold text-espresso">Выбирайте любимое</h2>
+          <p class="text-mocha text-sm sm:text-base">
+            Добавьте напитки и выпечку в предзаказ — мы приготовим всё точно к вашему приходу.
+          </p>
+        </div>
+
+        <!-- Вкладки-фильтры -->
+        <div class="flex flex-wrap justify-center gap-2.5 mt-9 mb-10 reveal" role="tablist" aria-label="Фильтры меню">
+          <button type="button" data-filter="all" class="filter-btn active px-5 py-2.5 rounded-full text-sm font-semibold border border-espresso/10 bg-surface text-mocha hover:text-espresso hover:bg-sand">
+            Все
+          </button>
+          <button type="button" data-filter="coffee" class="filter-btn px-5 py-2.5 rounded-full text-sm font-semibold border border-espresso/10 bg-surface text-mocha hover:text-espresso hover:bg-sand">
+            Кофе
+          </button>
+          <button type="button" data-filter="signature" class="filter-btn px-5 py-2.5 rounded-full text-sm font-semibold border border-espresso/10 bg-surface text-mocha hover:text-espresso hover:bg-sand">
+            Авторские
+          </button>
+          <button type="button" data-filter="pastry" class="filter-btn px-5 py-2.5 rounded-full text-sm font-semibold border border-espresso/10 bg-surface text-mocha hover:text-espresso hover:bg-sand">
+            Выпечка
+          </button>
+          <button type="button" data-filter="breakfast" class="filter-btn px-5 py-2.5 rounded-full text-sm font-semibold border border-espresso/10 bg-surface text-mocha hover:text-espresso hover:bg-sand">
+            Завтраки
+          </button>
+        </div>
+
+        <!-- Сетка карточек меню (рендерится через JS для лёгкой фильтрации) -->
+        <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 items-stretch">
+          <!-- Карточки подставляются скриптом -->
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ================================
+         5. АТМОСФЕРА (BENTO-ГАЛЕРЕЯ)
+         ================================ -->
+    <section id="atmosphere" class="py-16 sm:py-24 bg-sand/45 border-y border-espresso/[0.06]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 reveal">
+          <div class="space-y-2">
+            <span class="text-xs font-bold uppercase tracking-[0.18em] text-sage-dark">Атмосфера</span>
+            <h2 class="font-serif text-3xl sm:text-5xl font-semibold text-espresso">Мгновения дня в «Миндале»</h2>
+          </div>
+          <p class="text-sm text-mocha max-w-sm">
+            Нажмите на любую фотографию, чтобы рассмотреть детали ближе.
+          </p>
+        </div>
+
+        <!-- Ровная Bento-сетка из 6 карточек -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 reveal">
+          <!-- Большая карточка 1 (2x2 на lg) -->
+          <button type="button" data-caption="Утренний эспрессо и мягкий свет у окна" data-src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1000&q=85" class="gallery-item sm:col-span-2 lg:row-span-2 group relative rounded-[24px] overflow-hidden border-[4px] border-white shadow-soft aspect-[4/3] lg:aspect-auto lg:min-h-[380px] text-left bg-sand">
+            <img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1000&q=85" alt="Утренний эспрессо и мягкий свет у окна" class="w-full h-full object-cover" onerror="handleImgFallback(this, 'Утренний эспрессо', '#EBDAD6', '#FAF6F0')" />
+            <div class="absolute inset-0 bg-gradient-to-t from-espresso/60 via-transparent to-transparent opacity-80 group-hover:opacity-100 transition-opacity"></div>
+            <span class="absolute bottom-4 left-4 right-4 text-white text-sm font-medium">Утренний эспрессо и мягкий свет у окна</span>
+          </button>
+
+          <!-- Карточка 2 -->
+          <button type="button" data-caption="Свежие круассаны прямо из печи" data-src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=800&q=85" class="gallery-item group relative rounded-[24px] overflow-hidden border-[4px] border-white shadow-soft aspect-[4/3] text-left bg-sand">
+            <img src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=800&q=85" alt="Свежие круассаны прямо из печи" class="w-full h-full object-cover" onerror="handleImgFallback(this, 'Свежие круассаны', '#F2EAE0', '#C9958A')" />
+            <div class="absolute inset-0 bg-gradient-to-t from-espresso/60 via-transparent to-transparent opacity-80 group-hover:opacity-100 transition-opacity"></div>
+            <span class="absolute bottom-3.5 left-3.5 right-3.5 text-white text-xs sm:text-sm font-medium">Свежие круассаны</span>
+          </button>
+
+          <!-- Карточка 3 -->
+          <button type="button" data-caption="Нежный матча-латте на овсяном молоке" data-src="https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=800&q=85" class="gallery-item group relative rounded-[24px] overflow-hidden border-[4px] border-white shadow-soft aspect-[4/3] text-left bg-sand">
+            <img src="https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=800&q=85" alt="Нежный матча-латте" class="w-full h-full object-cover" onerror="handleImgFallback(this, 'Матча-латте', '#DDE5DF', '#7E9486')" />
+            <div class="absolute inset-0 bg-gradient-to-t from-espresso/60 via-transparent to-transparent opacity-80 group-hover:opacity-100 transition-opacity"></div>
+            <span class="absolute bottom-3.5 left-3.5 right-3.5 text-white text-xs sm:text-sm font-medium">Нежный матча-латте</span>
+          </button>
+
+          <!-- Карточка 4 -->
+          <button type="button" data-caption="Уютные столики и пастельный интерьер" data-src="https://images.unsplash.com/photo-1445116572660-236099ec97a0?auto=format&fit=crop&w=800&q=85" class="gallery-item group relative rounded-[24px] overflow-hidden border-[4px] border-white shadow-soft aspect-[4/3] text-left bg-sand">
+            <img src="https://images.unsplash.com/photo-1445116572660-236099ec97a0?auto=format&fit=crop&w=800&q=85" alt="Пастельный интерьер кофейни" class="w-full h-full object-cover" onerror="handleImgFallback(this, 'Интерьер зала', '#EBDAD6', '#D5B2A8')" />
+            <div class="absolute inset-0 bg-gradient-to-t from-espresso/60 via-transparent to-transparent opacity-80 group-hover:opacity-100 transition-opacity"></div>
+            <span class="absolute bottom-3.5 left-3.5 right-3.5 text-white text-xs sm:text-sm font-medium">Пастельный интерьер</span>
+          </button>
+
+          <!-- Карточка 5 -->
+          <button type="button" data-caption="Булочки с корицей и сливочным кремом" data-src="https://images.unsplash.com/photo-1509365465985-25d11c17e812?auto=format&fit=crop&w=800&q=85" class="gallery-item group relative rounded-[24px] overflow-hidden border-[4px] border-white shadow-soft aspect-[4/3] text-left bg-sand">
+            <img src="https://images.unsplash.com/photo-1509365465985-25d11c17e812?auto=format&fit=crop&w=800&q=85" alt="Булочки с корицей" class="w-full h-full object-cover" onerror="handleImgFallback(this, 'Синнабон с корицей', '#F2EAE0', '#C9958A')" />
+            <div class="absolute inset-0 bg-gradient-to-t from-espresso/60 via-transparent to-transparent opacity-80 group-hover:opacity-100 transition-opacity"></div>
+            <span class="absolute bottom-3.5 left-3.5 right-3.5 text-white text-xs sm:text-sm font-medium">Булочки с корицей</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================
+         6. ПРОМО-БАННЕР В ПАСТЕЛЬНЫХ ТОНАХ
+         ================================ -->
+    <section class="py-14 sm:py-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
+        <div class="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#EFE3DC] via-[#F4ECE4] to-[#E2EAE4] border-subtle p-8 sm:p-12 lg:p-14 shadow-card">
+          <!-- Деликатные круги -->
+          <div class="pointer-events-none absolute -right-12 -top-12 w-56 h-56 rounded-full bg-white/40 blur-2xl"></div>
+          <div class="pointer-events-none absolute left-10 -bottom-16 w-48 h-48 rounded-full bg-rose/15 blur-2xl"></div>
+
+          <div class="relative flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+            <div class="max-w-2xl space-y-3">
+              <span class="inline-flex items-center px-3.5 py-1 rounded-full bg-white/75 text-espresso text-xs font-semibold uppercase tracking-wider">
+                Ежедневно до 10:30
+              </span>
+              <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold text-espresso leading-tight">
+                Утренний ритуал — сливочный круассан в подарок
+              </h2>
+              <p class="text-mocha text-sm sm:text-base">
+                При заказе любого большого капучино или латте с 08:00 до 10:30 мы угостим вас тёплым классическим круассаном из утренней выпечки.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-3 shrink-0">
+              <a href="#menu" class="inline-flex items-center justify-center px-7 py-3.5 rounded-full bg-espresso text-cream text-sm font-semibold hover:bg-[#4A3A35] transition-all shadow-soft">
+                Выбрать кофе
+              </a>
+              <a href="#booking" class="inline-flex items-center justify-center px-7 py-3.5 rounded-full bg-white/90 text-espresso border-subtle text-sm font-semibold hover:bg-white transition-all">
+                Забронировать утро
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================
+         7. ОТЗЫВЫ ГОСТЕЙ
+         ================================ -->
+    <section id="reviews" class="py-12 sm:py-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto space-y-3 mb-12 reveal">
+          <span class="text-xs font-bold uppercase tracking-[0.18em] text-sage-dark">Отзывы гостей</span>
+          <h2 class="font-serif text-3xl sm:text-5xl font-semibold text-espresso">За что нас любят</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch reveal">
+          <!-- Отзыв 1 -->
+          <article class="card-surface p-7 flex flex-col justify-between">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <div class="text-amber-500 text-sm tracking-widest" aria-label="5 из 5 звёзд">★★★★★</div>
+                <span class="text-xs text-mocha">12 декабря 2026</span>
+              </div>
+              <p class="text-espresso/90 text-[15px] leading-relaxed">
+                «Самый нежный миндальный латте в городе! Обожаю приходить сюда с ноутбуком в будни утром — идеальный свет, вкусная выпечка и очень приветливые бариста.»
+              </p>
+            </div>
+            <div class="flex items-center gap-3 pt-6 mt-6 border-t border-espresso/[0.06]">
+              <div class="w-10 h-10 rounded-full bg-rose-soft flex items-center justify-center font-serif font-bold text-espresso">А</div>
+              <div>
+                <div class="font-semibold text-sm text-espresso">Алина Соколова</div>
+                <div class="text-xs text-mocha">Постоянный гость</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Отзыв 2 -->
+          <article class="card-surface p-7 flex flex-col justify-between">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <div class="text-amber-500 text-sm tracking-widest" aria-label="5 из 5 звёзд">★★★★★</div>
+                <span class="text-xs text-mocha">4 декабря 2026</span>
+              </div>
+              <p class="text-espresso/90 text-[15px] leading-relaxed">
+                «Круассаны реально хрустят, как в хорошей парижской пекарне. Предзаказ через сайт — спасение, когда спешу на встречу: забежал и сразу забрал тёплый пакет.»
+              </p>
+            </div>
+            <div class="flex items-center gap-3 pt-6 mt-6 border-t border-espresso/[0.06]">
+              <div class="w-10 h-10 rounded-full bg-sage/25 flex items-center justify-center font-serif font-bold text-espresso">М</div>
+              <div>
+                <div class="font-semibold text-sm text-espresso">Максим Волков</div>
+                <div class="text-xs text-mocha">Архитектор</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Отзыв 3 -->
+          <article class="card-surface p-7 flex flex-col justify-between">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <div class="text-amber-500 text-sm tracking-widest" aria-label="5 из 5 звёзд">★★★★★</div>
+                <span class="text-xs text-mocha">28 ноября 2026</span>
+              </div>
+              <p class="text-espresso/90 text-[15px] leading-relaxed">
+                «Очень красивое, спокойное место без лишнего шума. Завтракали здесь в воскресенье: тост с авокадо и фильтр-кофе просто великолепны.»
+              </p>
+            </div>
+            <div class="flex items-center gap-3 pt-6 mt-6 border-t border-espresso/[0.06]">
+              <div class="w-10 h-10 rounded-full bg-sand flex items-center justify-center font-serif font-bold text-espresso">Е</div>
+              <div>
+                <div class="font-semibold text-sm text-espresso">Екатерина Орлова</div>
+                <div class="text-xs text-mocha">Гость кофейни</div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================
+         8. СЕКЦИЯ БРОНИРОВАНИЯ СТОЛИКА
+         ================================ -->
+    <section id="booking" class="py-16 sm:py-24 bg-sand/55 border-y border-espresso/[0.06]">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
+        <div class="card-surface p-6 sm:p-10 lg:p-12 shadow-card">
+          <div class="text-center max-w-xl mx-auto space-y-2.5 mb-8">
+            <span class="text-xs font-bold uppercase tracking-[0.18em] text-sage-dark">Бронирование</span>
+            <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-espresso">Забронируйте уютный столик</h2>
+            <p class="text-sm text-mocha">
+              Мы сохраним для вас лучшее место у окна или в тихом углу зала.
+            </p>
+          </div>
+
+          <form id="booking-form" class="space-y-5" novalidate>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <!-- Имя -->
+              <div>
+                <label for="book-name" class="block text-xs font-semibold uppercase tracking-wider text-mocha mb-2">Ваше имя *</label>
+                <input id="book-name" name="name" type="text" required placeholder="Например, Анна" class="w-full px-4 py-3 rounded-2xl bg-cream border border-espresso/12 text-espresso text-sm focus:outline-none focus:ring-2 focus:ring-sage/50 focus:border-sage transition" />
+                <p class="error-msg hidden text-xs text-rose mt-1.5">Пожалуйста, введите ваше имя.</p>
+              </div>
+
+              <!-- Телефон -->
+              <div>
+                <label for="book-phone" class="block text-xs font-semibold uppercase tracking-wider text-mocha mb-2">Телефон *</label>
+                <input id="book-phone" name="phone" type="tel" required placeholder="+7 (___) ___-__-__" class="w-full px-4 py-3 rounded-2xl bg-cream border border-espresso/12 text-espresso text-sm focus:outline-none focus:ring-2 focus:ring-sage/50 focus:border-sage transition" />
+                <p class="error-msg hidden text-xs text-rose mt-1.5">Введите корректный номер телефона.</p>
+              </div>
+
+              <!-- Дата -->
+              <div>
+                <label for="book-date" class="block text-xs font-semibold uppercase tracking-wider text-mocha mb-2">Дата *</label>
+                <input id="book-date" name="date" type="date" required class="w-full px-4 py-3 rounded-2xl bg-cream border border-espresso/12 text-espresso text-sm focus:outline-none focus:ring-2 focus:ring-sage/50 focus:border-sage transition" />
+                <p class="error-msg hidden text-xs text-rose mt-1.5">Выберите дату визита.</p>
+              </div>
+
+              <!-- Время -->
+              <div>
+                <label for="book-time" class="block text-xs font-semibold uppercase tracking-wider text-mocha mb-2">Время *</label>
+                <select id="book-time" name="time" required class="w-full px-4 py-3 rounded-2xl bg-cream border border-espresso/12 text-espresso text-sm focus:outline-none focus:ring-2 focus:ring-sage/50 focus:border-sage transition">
+                  <option value="">Выберите время</option>
+                  <option value="09:00">09:00</option>
+                  <option value="10:30">10:30</option>
+                  <option value="12:00">12:00</option>
+                  <option value="14:00">14:00</option>
+                  <option value="16:00">16:00</option>
+                  <option value="18:00">18:00</option>
+                  <option value="20:00">20:00</option>
+                </select>
+                <p class="error-msg hidden text-xs text-rose mt-1.5">Выберите удобный слот времени.</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <!-- Количество гостей -->
+              <div>
+                <label for="book-guests" class="block text-xs font-semibold uppercase tracking-wider text-mocha mb-2">Количество гостей</label>
+                <select id="book-guests" name="guests" class="w-full px-4 py-3 rounded-2xl bg-cream border border-espresso/12 text-espresso text-sm focus:outline-none focus:ring-2 focus:ring-sage/50 focus:border-sage transition">
+                  <option value="1 гость">1 гость</option>
+                  <option value="2 гостя" selected>2 гостя</option>
+                  <option value="3 гостя">3 гостя</option>
+                  <option value="4 гостя">4 гостя</option>
+                  <option value="5+ гостей">5+ гостей</option>
+                </select>
+              </div>
+
+              <!-- Пожелания -->
+              <div>
+                <label for="book-note" class="block text-xs font-semibold uppercase tracking-wider text-mocha mb-2">Пожелания</label>
+                <input id="book-note" name="note" type="text" placeholder="Столик у окна, детское кресло..." class="w-full px-4 py-3 rounded-2xl bg-cream border border-espresso/12 text-espresso text-sm focus:outline-none focus:ring-2 focus:ring-sage/50 focus:border-sage transition" />
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-4 rounded-full bg-sage text-white text-sm sm:text-[15px] font-semibold hover:bg-sage-dark transition-all shadow-soft mt-2">
+              Подтвердить бронь столика
+            </button>
+          </form>
+
+          <!-- Уведомление об успешной демо-брони -->
+          <div id="booking-success" class="hidden mt-6 p-6 rounded-2xl bg-[#E9F0EB] border border-sage/30 text-center space-y-2">
+            <div class="w-12 h-12 mx-auto rounded-full bg-sage text-white flex items-center justify-center">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <h3 class="font-serif text-2xl font-semibold text-espresso">Столик успешно забронирован!</h3>
+            <p id="booking-success-text" class="text-sm text-mocha"></p>
+            <p class="text-xs text-mocha/80 pt-1">Это демонстрационный макет — данные никуда не отправляются.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================================
+       9. КОНТАКТЫ И ФУТЕР
+       ================================ -->
+  <footer id="contacts" class="pt-16 pb-10 bg-cream">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center pb-12 border-b border-espresso/[0.08]">
+        
+        <!-- Информация о кофейне -->
+        <div class="lg:col-span-5 space-y-6 reveal">
+          <div class="flex items-center gap-2.5">
+            <span class="w-10 h-10 rounded-full bg-sand border-subtle flex items-center justify-center text-espresso">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3C7.5 3 4 7 4 12s3.5 9 8 9 8-4 8-9-3.5-9-8-9z"/>
+                <path d="M12 3c-2 3.5-2 6 0 9s2 5.5 0 9"/>
+              </svg>
+            </span>
+            <span class="font-serif text-3xl font-semibold text-espresso">Миндаль</span>
+          </div>
+
+          <p class="text-sm text-mocha leading-relaxed max-w-sm">
+            Ждём вас каждый день за ароматным кофе, хрустящей выпечкой и тёплой атмосферой в самом сердце квартала.
+          </p>
+
+          <div class="space-y-3 text-sm">
+            <div class="flex items-start gap-3">
+              <span class="text-sage-dark mt-0.5">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              </span>
+              <span class="text-espresso font-medium">ул. Садовая, 14 <span class="text-mocha font-normal">(2 минуты от сквера)</span></span>
+            </div>
+            <div class="flex items-start gap-3">
+              <span class="text-sage-dark mt-0.5">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </span>
+              <div class="text-espresso">
+                <div>Пн–Пт: <strong>08:00 – 22:00</strong></div>
+                <div>Сб–Вс: <strong>09:00 – 23:00</strong></div>
+              </div>
+            </div>
+            <div class="flex items-start gap-3">
+              <span class="text-sage-dark mt-0.5">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              </span>
+              <a href="tel:+79001234567" class="text-espresso font-medium hover:text-sage-dark transition-colors">+7 (900) 123-45-67</a>
+            </div>
+          </div>
+
+          <!-- Соцсети -->
+          <div class="flex items-center gap-3 pt-1">
+            <a href="#contacts" aria-label="Telegram" class="px-4 py-2 rounded-full bg-sand text-xs font-semibold text-espresso hover:bg-sage hover:text-white transition-colors">Telegram</a>
+            <a href="#contacts" aria-label="VK" class="px-4 py-2 rounded-full bg-sand text-xs font-semibold text-espresso hover:bg-sage hover:text-white transition-colors">ВКонтакте</a>
+            <a href="#contacts" aria-label="Instagram" class="px-4 py-2 rounded-full bg-sand text-xs font-semibold text-espresso hover:bg-sage hover:text-white transition-colors">Instagram*</a>
+          </div>
+        </div>
+
+        <!-- Декоративная SVG-карта квартала в пастельных тонах -->
+        <div class="lg:col-span-7 reveal">
+          <div class="rounded-[24px] overflow-hidden border-[5px] border-white shadow-card bg-[#EFE9DF] aspect-[16/9] relative">
+            <svg viewBox="0 0 640 360" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Схема проезда к кофейне Миндаль, ул. Садовая, 14">
+              <!-- Фон квартала -->
+              <rect width="640" height="360" fill="#F2ECE2"/>
+              <!-- Парковая зона / сквер -->
+              <rect x="30" y="30" width="160" height="145" rx="22" fill="#DCE5DD"/>
+              <circle cx="80" cy="85" r="22" fill="#C9D7CB"/>
+              <circle cx="135" cy="115" r="18" fill="#C9D7CB"/>
+              <text x="110" y="155" font-family="Manrope, sans-serif" font-size="11" fill="#586B5E" text-anchor="middle" font-weight="600">Садовый сквер</text>
+
+              <!-- Дома / кварталы -->
+              <rect x="235" y="40" width="140" height="90" rx="14" fill="#E6DDD1"/>
+              <rect x="425" y="40" width="180" height="90" rx="14" fill="#E6DDD1"/>
+              <rect x="40" y="215" width="150" height="105" rx="14" fill="#E6DDD1"/>
+              <rect x="235" y="215" width="140" height="105" rx="14" fill="#E9D9D3"/>
+              <rect x="425" y="215" width="180" height="105" rx="14" fill="#E6DDD1"/>
+
+              <!-- Дороги -->
+              <path d="M0 185 H640" stroke="#FFFFFF" stroke-width="26"/>
+              <path d="M210 0 V360" stroke="#FFFFFF" stroke-width="22"/>
+              <path d="M400 0 V360" stroke="#FFFFFF" stroke-width="22"/>
+
+              <!-- Разметка дорог -->
+              <path d="M0 185 H640" stroke="#E2D9CE" stroke-width="1.5" stroke-dasharray="10 10"/>
+
+              <!-- Подписи улиц -->
+              <text x="515" y="189" font-family="Manrope, sans-serif" font-size="11" fill="#8C7B74" font-weight="600" text-anchor="middle">ул. Садовая</text>
+              <text x="206" y="320" font-family="Manrope, sans-serif" font-size="11" fill="#8C7B74" font-weight="600" transform="rotate(-90 206 320)">Цветочный пер.</text>
+
+              <!-- Остановка транспорта -->
+              <g transform="translate(115, 185)">
+                <circle r="9" fill="#7E9486"/>
+                <circle r="3.5" fill="#FFFFFF"/>
+                <rect x="-48" y="14" width="96" height="22" rx="11" fill="#FFFFFF" stroke="#E5DDD3"/>
+                <text x="0" y="29" font-family="Manrope, sans-serif" font-size="10" fill="#332724" text-anchor="middle" font-weight="600">Ост. «Сквер»</text>
+              </g>
+
+              <!-- Метка кофейни «Миндаль» -->
+              <g transform="translate(305, 215)">
+                <circle cx="0" cy="0" r="28" fill="#C9958A" opacity="0.22"/>
+                <path d="M0 -34 C-13 -34 -22 -25 -22 -12 C-22 3 0 20 0 20 C0 20 22 3 22 -12 C22 -25 13 -34 0 -34 Z" fill="#C9958A"/>
+                <circle cx="0" cy="-13" r="8" fill="#FFFFFF"/>
+                <rect x="-66" y="-68" width="132" height="28" rx="14" fill="#332724"/>
+                <text x="0" y="-50" font-family="Manrope, sans-serif" font-size="11.5" fill="#FAF6F0" text-anchor="middle" font-weight="700">Миндаль · Садовая, 14</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Нижняя строка футера -->
+      <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-mocha">
+        <p>© 2026 Кофейня «Миндаль» · Демонстрационный макет</p>
+        <p>Сделано с любовью к эстетике и чистому коду</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================================
+       ВЫДВИЖНАЯ КОРЗИНА (DRAWER)
+       ================================ -->
+  <div id="cart-backdrop" class="drawer-backdrop fixed inset-0 z-50 bg-espresso/35 backdrop-blur-[2px]">
+    <aside id="cart-panel" class="drawer-panel absolute right-0 top-0 h-full w-full max-w-md bg-cream shadow-float flex flex-col border-l border-espresso/10" role="dialog" aria-modal="true" aria-label="Корзина предзаказа">
+      
+      <!-- Шапка корзины -->
+      <div class="px-6 py-5 border-b border-espresso/[0.08] flex items-center justify-between bg-surface">
+        <div>
+          <h3 class="font-serif text-2xl font-semibold text-espresso leading-none">Ваш предзаказ</h3>
+          <p id="cart-count-label" class="text-xs text-mocha mt-1">Пока пусто</p>
+        </div>
+        <button id="cart-close-btn" type="button" class="w-10 h-10 rounded-full bg-sand text-espresso flex items-center justify-center hover:bg-rose-soft transition-colors" aria-label="Закрыть корзину">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+        </button>
+      </div>
+
+      <!-- Список товаров -->
+      <div id="cart-items-container" class="flex-1 overflow-y-auto custom-scroll p-6 space-y-4">
+        <!-- Позиции рендерятся через JS -->
+      </div>
+
+      <!-- Низ корзины: итог и форма оформления -->
+      <div id="cart-footer" class="hidden p-6 bg-surface border-t border-espresso/[0.08] space-y-4">
+        <div class="flex items-center justify-between text-base">
+          <span class="text-mocha font-medium">Итого к оплате</span>
+          <span id="cart-total-price" class="font-serif text-2xl font-bold text-espresso">0 ₽</span>
+        </div>
+
+        <form id="order-form" class="space-y-3" novalidate>
+          <input id="order-name" type="text" required placeholder="Ваше имя" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-espresso/12 text-sm text-espresso focus:outline-none focus:ring-2 focus:ring-sage/50" />
+          <div class="grid grid-cols-2 gap-2.5">
+            <input id="order-phone" type="tel" required placeholder="+7 (___) ___-__-__" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-espresso/12 text-sm text-espresso focus:outline-none focus:ring-2 focus:ring-sage/50" />
+            <select id="order-time" class="w-full px-3 py-2.5 rounded-xl bg-cream border border-espresso/12 text-sm text-espresso focus:outline-none focus:ring-2 focus:ring-sage/50">
+              <option value="через 15 минут">Через 15 мин</option>
+              <option value="через 30 минут">Через 30 мин</option>
+              <option value="через 1 час">Через 1 час</option>
+            </select>
+          </div>
+          <p id="order-error" class="hidden text-xs text-rose">Пожалуйста, укажите имя и телефон.</p>
+          <button type="submit" class="w-full py-3.5 rounded-full bg-espresso text-cream text-sm font-semibold hover:bg-[#4A3A35] transition-all shadow-soft">
+            Оформить демо-предзаказ
+          </button>
+        </form>
+      </div>
+
+      <!-- Экран подтверждения заказа -->
+      <div id="order-success" class="hidden p-8 m-6 rounded-2xl bg-[#E9F0EB] border border-sage/30 text-center space-y-3">
+        <div class="w-12 h-12 mx-auto rounded-full bg-sage text-white flex items-center justify-center">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <h4 class="font-serif text-2xl font-semibold text-espresso">Заказ принят!</h4>
+        <p id="order-success-msg" class="text-sm text-mocha"></p>
+        <button id="order-reset-btn" type="button" class="mt-2 px-5 py-2.5 rounded-full bg-white text-espresso text-xs font-semibold border-subtle hover:bg-sand transition-colors">
+          Вернуться к меню
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ================================
+       ЛАЙТБОКС ДЛЯ ГАЛЕРЕИ
+       ================================ -->
+  <div id="lightbox" class="lightbox-modal fixed inset-0 z-50 bg-espresso/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Просмотр фотографии">
+    <div class="relative max-w-3xl w-full bg-cream rounded-[24px] p-3 sm:p-4 shadow-float">
+      <button id="lightbox-close" type="button" class="absolute -top-3 -right-3 w-10 h-10 rounded-full bg-white text-espresso shadow-md flex items-center justify-center hover:bg-sand transition-colors" aria-label="Закрыть фото">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+      </button>
+      <div class="rounded-[18px] overflow-hidden bg-sand max-h-[72vh]">
+        <img id="lightbox-img" src="" alt="" class="w-full h-full object-contain max-h-[72vh]" />
+      </div>
+      <p id="lightbox-caption" class="text-center text-sm font-medium text-espresso pt-3 pb-1"></p>
+    </div>
+  </div>
+
+  <!-- Всплывающее уведомление (Toast) при добавлении в корзину -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300 bg-espresso text-cream px-5 py-3 rounded-full text-sm font-medium shadow-float flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-sage"></span>
+    <span id="toast-text">Добавлено в заказ</span>
+  </div>
+
+  <!-- ================================
+       СКРИПТЫ ЛОГИКИ
+       ================================ -->
+  <script>
+    // Универсальный SVG-fallback для любых недоступных изображений
+    function handleImgFallback(img, label, bgHex, accentHex) {
+      if (img.dataset.fallbackApplied) return;
+      img.dataset.fallbackApplied = 'true';
+      const safeLabel = (label || 'Миндаль').replace(/[<>&"]/g, '');
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${bgHex || '#F2EAE0'}"/>
+              <stop offset="100%" stop-color="${accentHex || '#EBDAD6'}"/>
+            </linearGradient>
+          </defs>
+          <rect width="800" height="600" fill="url(#g)"/>
+          <circle cx="400" cy="270" r="56" fill="none" stroke="#332724" stroke-opacity="0.22" stroke-width="2"/>
+          <path d="M400 226 C378 226 364 246 364 270 C364 294 378 314 400 314 C422 314 436 294 436 270 C436 246 422 226 400 226 Z" fill="none" stroke="#332724" stroke-opacity="0.35" stroke-width="2"/>
+          <path d="M400 226 C392 246 392 258 400 270 C408 282 408 294 400 314" fill="none" stroke="#332724" stroke-opacity="0.35" stroke-width="2"/>
+          <text x="400" y="365" font-family="Georgia, serif" font-size="28" fill="#332724" fill-opacity="0.7" text-anchor="middle">${safeLabel}</text>
+        </svg>`;
+      img.src = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    // Данные меню (12 позиций в 4 категориях)
+    const MENU_ITEMS = [
+      {
+        id: 'espresso',
+        category: 'coffee',
+        name: 'Классический эспрессо',
+        desc: 'Яркий баланс горького шоколада, лесного ореха и лёгкой цитрусовой сладости.',
+        size: '60 мл',
+        price: 190,
+        badge: '',
+        img: 'https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?auto=format&fit=crop&w=600&q=80'
+      },
+      {
+        id: 'cappuccino',
+        category: 'coffee',
+        name: 'Капучино классический',
+        desc: 'Двойной шот эспрессо и бархатная молочная пена на фермерском молоке.',
+        size: '300 мл',
+        price: 270,
+        badge: 'Хит',
+        img: 'https://images.unsplash.com/photo-1572442388796-11668a67e53d?auto=format&fit=crop&w=600&q=80'
+      },
+      {
+        id: 'flat-white',
+        category: 'coffee',
+        name: 'Флэт уайт',
+        desc: 'Насыщенный кофейный вкус с тонким слоем шелковистого молока.',
+        size: '220 мл',
+        price: 290,
+        badge: '',
+        img: 'https://images.unsplash.com/photo-1577968897966-3d4325b36b61?auto=format&fit=crop&w=600&q=80'
+      },
+      {
+        id: 'almond-latte',
+        category: 'signature',
+        name: 'Миндальный латте',
+        desc: 'Наш фирменный напиток на миндальном молоке с нотами жареного пралине.',
+        size: '350 мл',
+        price: 360,
+        badge: 'Хит',
+        img: 'https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=600&q=80'
+      },
+      {
+        id: 'matcha-rose',
+        category: 'signature',
+        name: 'Матча-латте «Роза»',
+        desc: 'Церемониальный зелёный чай матча, овсяное молоко и капля сиропа дамасской розы.',
+        size: '320 мл',
+        price: 380,
+        badge: 'Новинка',
+        img: 'https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=600&q=80'
+      },
+      {
+        id: 'iced-caramel',
+        category: 'signature',
+        name: 'Айс-латте карамель',
+        desc: 'Охлаждённый эспрессо, молоко, домашняя солёная карамель и прозрачный лёд.',
+        size: '380 мл',
+        price: 350,
+        badge: 'Сезон',
+        img: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=600&q=80'
+      },
+      {
+        id: 'croissant-butter',
+        category: 'pastry',
+        name: 'Сливочный круассан',
+        desc: 'Хрустящая золотистая корочка и нежный слоёный мякиш на масле 82,5%.',
+        size: '85 г',
+        price: 220,
+        badge: 'Хит',
+        img: 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=600&q=80'
+      },
+      {
+        id: 'cinnamon-roll',
+        category: 'pastry',
+        name: 'Булочка с корицей',
+        desc: 'Тёплая сдобная спираль с цейлонской корицей и сливочным крем-чизом.',
+        size: '130 г',
+        price: 280,
+        badge: '',
+        img: 'https://images.unsplash.com/photo-1509365465985-25d11c17e812?auto=format&fit=crop&w=600&q=80'
+      },
+      {
+        id: 'pistachio-tart',
+        category: 'pastry',
+        name: 'Фисташковый круассан',
+        desc: 'Наполнен нежным кремом из сицилийской фисташки и посыпан лепестками ореха.',
+        size: '120 г',
+        price: 340,
+        badge: 'Новинка',
+        img: 'https://images.unsplash.com/photo-1623334044303-241021148842?auto=format&fit=crop&w=600&q=80'
+      },
+      {
+        id: 'avocado-toast',
+        category: 'breakfast',
+        name: 'Тост с авокадо и яйцом',
+        desc: 'Хрустящий тартин на закваске, спелый авокадо, яйцо пашот и микрозелень.',
+        size: '230 г',
+        price: 490,
+        badge: 'Хит',
+        img: 'https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=600&q=80'
+      },
+      {
+        id: 'syrniki',
+        category: 'breakfast',
+        name: 'Сырники со сметаной',
+        desc: 'Нежные творожные сырники с ванилью, фермерской сметаной и ягодным соусом.',
+        size: '210 г',
+        price: 420,
+        badge: '',
+        img: 'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?auto=format&fit=crop&w=600&q=80'
+      },
+      {
+        id: 'granola',
+        category: 'breakfast',
+        name: 'Греческий йогурт с гранолой',
+        desc: 'Домашняя медовая гранола, густой йогурт, голубика и лепестки миндаля.',
+        size: '240 г',
+        price: 370,
+        badge: 'Сезон',
+        img: 'https://images.unsplash.com/photo-1511690656952-34342bb7c2f2?auto=format&fit=crop&w=600&q=80'
+      }
+    ];
+
+    // Состояние корзины и фильтра
+    let activeFilter = 'all';
+    let cart = {}; // { id: quantity }
+
+    // Элементы DOM
+    const menuGrid = document.getElementById('menu-grid');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const cartBadge = document.getElementById('cart-badge');
+    const cartToggleBtn = document.getElementById('cart-toggle-btn');
+    const cartCloseBtn = document.getElementById('cart-close-btn');
+    const cartBackdrop = document.getElementById('cart-backdrop');
+    const cartPanel = document.getElementById('cart-panel');
+    const cartItemsContainer = document.getElementById('cart-items-container');
+    const cartFooter = document.getElementById('cart-footer');
+    const cartCountLabel = document.getElementById('cart-count-label');
+    const cartTotalPrice = document.getElementById('cart-total-price');
+    const orderForm = document.getElementById('order-form');
+    const orderSuccess = document.getElementById('order-success');
+    const orderSuccessMsg = document.getElementById('order-success-msg');
+    const orderResetBtn = document.getElementById('order-reset-btn');
+    const toast = document.getElementById('toast');
+    const toastText = document.getElementById('toast-text');
+    let toastTimer = null;
+
+    // Показать красивое уведомление Toast
+    function showToast(text) {
+      toastText.textContent = text;
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-3');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    // Цвет бейджа
+    function getBadgeClass(badge) {
+      if (badge === 'Хит') return 'bg-rose text-white';
+      if (badge === 'Новинка') return 'bg-sage text-white';
+      if (badge === 'Сезон') return 'bg-espresso text-cream';
+      return '';
+    }
+
+    // Рендер карточек меню
+    function renderMenu() {
+      const items = activeFilter === 'all'
+        ? MENU_ITEMS
+        : MENU_ITEMS.filter(item => item.category === activeFilter);
+
+      menuGrid.innerHTML = items.map(item => `
+        <article class="card-surface overflow-hidden flex flex-col h-full group transition-transform duration-300 hover:-translate-y-1">
+          <div class="relative aspect-[4/3] w-full bg-sand overflow-hidden">
+            <img
+              src="${item.img}"
+              alt="${item.name}"
+              loading="lazy"
+              class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+              onerror="handleImgFallback(this, '${item.name}', '#F2EAE0', '#EBDAD6')"
+            />
+            ${item.badge ? `<span class="absolute top-3 left-3 px-3 py-1 rounded-full text-[11px] font-bold tracking-wide shadow-sm ${getBadgeClass(item.badge)}">${item.badge}</span>` : ''}
+          </div>
+          <div class="p-5 flex flex-col flex-1">
+            <div class="flex items-start justify-between gap-2 mb-1.5">
+              <h3 class="font-serif text-xl font-semibold text-espresso leading-snug">${item.name}</h3>
+              <span class="text-xs text-mocha whitespace-nowrap pt-1">${item.size}</span>
+            </div>
+            <p class="text-[13px] text-mocha leading-relaxed mb-5">${item.desc}</p>
+            <!-- Нижняя строка всегда строго на одной линии -->
+            <div class="mt-auto pt-4 border-t border-espresso/[0.06] flex items-center justify-between gap-3">
+              <span class="font-serif text-2xl font-bold text-espresso">${item.price} ₽</span>
+              <button
+                type="button"
+                onclick="addToCart('${item.id}')"
+                class="px-4 py-2 rounded-full bg-sand text-espresso text-xs font-semibold hover:bg-sage hover:text-white transition-colors"
+              >
+                + В заказ
+              </button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // Фильтры меню
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.dataset.filter;
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderMenu();
+      });
+    });
+
+    // Управление корзиной
+    function addToCart(id) {
+      cart[id] = (cart[id] || 0) + 1;
+      updateCartUI();
+      const item = MENU_ITEMS.find(i => i.id === id);
+      if (item) showToast(`Добавлено: ${item.name}`);
+    }
+
+    function changeQty(id, delta) {
+      if (!cart[id]) return;
+      cart[id] += delta;
+      if (cart[id] <= 0) delete cart[id];
+      updateCartUI();
+    }
+
+    function removeFromCart(id) {
+      delete cart[id];
+      updateCartUI();
+    }
+
+    function openCart() {
+      cartBackdrop.classList.add('open');
+      cartPanel.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeCart() {
+      cartBackdrop.classList.remove('open');
+      cartPanel.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    function updateCartUI() {
+      const entries = Object.entries(cart);
+      const totalQty = entries.reduce((sum, [, qty]) => sum + qty, 0);
+      const totalSum = entries.reduce((sum, [id, qty]) => {
+        const item = MENU_ITEMS.find(i => i.id === id);
+        return sum + (item ? item.price * qty : 0);
+      }, 0);
+
+      // Бейдж в шапке
+      if (totalQty > 0) {
+        cartBadge.textContent = totalQty;
+        cartBadge.classList.remove('hidden');
+        cartCountLabel.textContent = `${totalQty} поз. на сумму ${totalSum} ₽`;
+      } else {
+        cartBadge.classList.add('hidden');
+        cartCountLabel.textContent = 'Пока пусто';
+      }
+
+      orderSuccess.classList.add('hidden');
+      cartItemsContainer.classList.remove('hidden');
+
+      if (entries.length === 0) {
+        cartFooter.classList.add('hidden');
+        cartItemsContainer.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center py-12 space-y-3">
+            <div class="w-16 h-16 rounded-full bg-sand flex items-center justify-center text-mocha">
+              <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            </div>
+            <p class="font-serif text-2xl font-semibold text-espresso">Корзина пуста</p>
+            <p class="text-sm text-mocha max-w-[220px]">Добавьте любимый кофе или свежую выпечку из меню.</p>
+          </div>
+        `;
+        return;
+      }
+
+      cartFooter.classList.remove('hidden');
+      cartTotalPrice.textContent = `${totalSum} ₽`;
+
+      cartItemsContainer.innerHTML = entries.map(([id, qty]) => {
+        const item = MENU_ITEMS.find(i => i.id === id);
+        if (!item) return '';
+        return `
+          <div class="flex items-center gap-3.5 p-3 rounded-2xl bg-surface border-subtle">
+            <img src="${item.img}" alt="${item.name}" class="w-16 h-16 rounded-xl object-cover shrink-0 bg-sand" onerror="handleImgFallback(this, '${item.name}', '#F2EAE0', '#EBDAD6')" />
+            <div class="flex-1 min-w-0">
+              <h4 class="font-semibold text-sm text-espresso truncate">${item.name}</h4>
+              <p class="text-xs text-mocha mt-0.5">${item.price} ₽ · ${item.size}</p>
+              <div class="flex items-center gap-2 mt-2">
+                <button type="button" onclick="changeQty('${item.id}', -1)" class="w-7 h-7 rounded-full bg-sand text-espresso font-bold text-sm hover:bg-rose-soft transition-colors" aria-label="Уменьшить количество">−</button>
+                <span class="text-sm font-semibold w-5 text-center">${qty}</span>
+                <button type="button" onclick="changeQty('${item.id}', 1)" class="w-7 h-7 rounded-full bg-sand text-espresso font-bold text-sm hover:bg-sage hover:text-white transition-colors" aria-label="Увеличить количество">+</button>
+              </div>
+            </div>
+            <button type="button" onclick="removeFromCart('${item.id}')" class="text-mocha hover:text-rose p-1.5" aria-label="Удалить позицию">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    cartToggleBtn.addEventListener('click', openCart);
+    cartCloseBtn.addEventListener('click', closeCart);
+    cartBackdrop.addEventListener('click', (e) => {
+      if (e.target === cartBackdrop) closeCart();
+    });
+
+    // Оформление демо-предзаказа
+    orderForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('order-name').value.trim();
+      const phone = document.getElementById('order-phone').value.trim();
+      const time = document.getElementById('order-time').value;
+      const err = document.getElementById('order-error');
+
+      if (!name || phone.replace(/\D/g, '').length < 10) {
+        err.classList.remove('hidden');
+        return;
+      }
+      err.classList.add('hidden');
+
+      cartItemsContainer.classList.add('hidden');
+      cartFooter.classList.add('hidden');
+      orderSuccess.classList.remove('hidden');
+      orderSuccessMsg.textContent = `${name}, мы приготовим ваш демо-заказ ${time}. До встречи на ул. Садовая, 14!`;
+
+      cart = {};
+      cartBadge.classList.add('hidden');
+      cartCountLabel.textContent = 'Заказ оформлен';
+      orderForm.reset();
+    });
+
+    orderResetBtn.addEventListener('click', () => {
+      updateCartUI();
+      closeCart();
+    });
+
+    // Бургер-меню
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const burgerIcon = document.getElementById('burger-icon');
+    const closeBurgerIcon = document.getElementById('close-burger-icon');
+
+    function toggleMobileMenu() {
+      const isHidden = mobileMenu.classList.toggle('hidden');
+      burgerIcon.classList.toggle('hidden', !isHidden);
+      closeBurgerIcon.classList.toggle('hidden', isHidden);
+      mobileMenuBtn.setAttribute('aria-expanded', String(!isHidden));
+    }
+
+    mobileMenuBtn.addEventListener('click', toggleMobileMenu);
+    document.querySelectorAll('.mobile-nav-link').forEach(link => {
+      link.addEventListener('click', () => {
+        if (!mobileMenu.classList.contains('hidden')) toggleMobileMenu();
+      });
+    });
+
+    // Лайтбокс для галереи
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    const lightboxCaption = document.getElementById('lightbox-caption');
+    const lightboxClose = document.getElementById('lightbox-close');
+
+    document.querySelectorAll('.gallery-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        lightboxImg.src = btn.dataset.src;
+        lightboxImg.alt = btn.dataset.caption;
+        lightboxCaption.textContent = btn.dataset.caption;
+        lightbox.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      });
+    });
+
+    function closeLightbox() {
+      lightbox.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    lightboxClose.addEventListener('click', closeLightbox);
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+
+    // Мягкая маска телефона
+    function attachPhoneMask(input) {
+      input.addEventListener('input', () => {
+        let digits = input.value.replace(/\D/g, '');
+        if (digits.startsWith('8')) digits = '7' + digits.slice(1);
+        if (digits && !digits.startsWith('7')) digits = '7' + digits;
+        digits = digits.slice(0, 11);
+
+        let res = '';
+        if (digits.length > 0) res = '+7';
+        if (digits.length > 1) res += ' (' + digits.slice(1, 4);
+        if (digits.length >= 4) res += ') ' + digits.slice(4, 7);
+        if (digits.length >= 7) res += '-' + digits.slice(7, 9);
+        if (digits.length >= 9) res += '-' + digits.slice(9, 11);
+        input.value = res;
+      });
+    }
+
+    attachPhoneMask(document.getElementById('book-phone'));
+    attachPhoneMask(document.getElementById('order-phone'));
+
+    // Ограничение даты бронирования (не раньше сегодняшней)
+    const dateInput = document.getElementById('book-date');
+    const today = new Date().toISOString().split('T')[0];
+    dateInput.min = today;
+    dateInput.value = today;
+
+    // Валидация формы бронирования
+    const bookingForm = document.getElementById('booking-form');
+    const bookingSuccess = document.getElementById('booking-success');
+    const bookingSuccessText = document.getElementById('booking-success-text');
+
+    bookingForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      let valid = true;
+
+      const nameEl = document.getElementById('book-name');
+      const phoneEl = document.getElementById('book-phone');
+      const dateEl = document.getElementById('book-date');
+      const timeEl = document.getElementById('book-time');
+      const guestsEl = document.getElementById('book-guests');
+
+      const checks = [
+        [nameEl, nameEl.value.trim().length >= 2],
+        [phoneEl, phoneEl.value.replace(/\D/g, '').length >= 11],
+        [dateEl, Boolean(dateEl.value)],
+        [timeEl, Boolean(timeEl.value)]
+      ];
+
+      checks.forEach(([el, ok]) => {
+        const msg = el.parentElement.querySelector('.error-msg');
+        if (!ok) {
+          valid = false;
+          el.classList.add('border-rose');
+          if (msg) msg.classList.remove('hidden');
+        } else {
+          el.classList.remove('border-rose');
+          if (msg) msg.classList.add('hidden');
+        }
+      });
+
+      if (!valid) return;
+
+      bookingForm.classList.add('hidden');
+      bookingSuccess.classList.remove('hidden');
+      bookingSuccessText.textContent = `Ждём вас, ${nameEl.value.trim()}! Столик (${guestsEl.value}) на ${dateEl.value} в ${timeEl.value}.`;
+    });
+
+    // Закрытие модалок по Escape
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeCart();
+        closeLightbox();
+      }
+    });
+
+    // Плавное появление секций при скролле
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+
+      document.querySelectorAll('.reveal').forEach(el => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top > window.innerHeight * 0.9) {
+          el.classList.add('will-animate');
+          observer.observe(el);
+        }
+      });
+    }
+
+    // Инициализация
+    renderMenu();
+    updateCartUI();
+  </script>
+</body>
+</html>
