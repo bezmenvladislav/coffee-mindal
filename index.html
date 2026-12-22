@@ -14,21 +14,21 @@
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Настройка Tailwind и палитры -->
+  <!-- Настройка Tailwind и палитры (RGB-каналы для поддержки модификаторов прозрачности /95, /70 и т.д.) -->
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
-            cream: 'var(--bg-cream)',
-            sand: 'var(--bg-sand)',
-            surface: 'var(--bg-surface)',
-            sage: 'var(--accent-sage)',
-            'sage-dark': 'var(--accent-sage-dark)',
-            rose: 'var(--accent-rose)',
-            'rose-soft': 'var(--accent-rose-soft)',
-            espresso: 'var(--text-primary)',
-            mocha: 'var(--text-secondary)',
+            cream: 'rgb(var(--bg-cream-rgb) / <alpha-value>)',
+            sand: 'rgb(var(--bg-sand-rgb) / <alpha-value>)',
+            surface: 'rgb(var(--bg-surface-rgb) / <alpha-value>)',
+            sage: 'rgb(var(--accent-sage-rgb) / <alpha-value>)',
+            'sage-dark': 'rgb(var(--accent-sage-dark-rgb) / <alpha-value>)',
+            rose: 'rgb(var(--accent-rose-rgb) / <alpha-value>)',
+            'rose-soft': 'rgb(var(--accent-rose-soft-rgb) / <alpha-value>)',
+            espresso: 'rgb(var(--text-primary-rgb) / <alpha-value>)',
+            mocha: 'rgb(var(--text-secondary-rgb) / <alpha-value>)',
           },
           fontFamily: {
             serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
@@ -50,14 +50,23 @@
        ================================ */
     :root {
       --bg-cream: #FAF6F0;
+      --bg-cream-rgb: 250 246 240;
       --bg-sand: #F2EAE0;
+      --bg-sand-rgb: 242 234 224;
       --bg-surface: #FFFFFF;
+      --bg-surface-rgb: 255 255 255;
       --accent-sage: #7E9486;
+      --accent-sage-rgb: 126 148 134;
       --accent-sage-dark: #687E70;
+      --accent-sage-dark-rgb: 104 126 112;
       --accent-rose: #C9958A;
+      --accent-rose-rgb: 201 149 138;
       --accent-rose-soft: #EBDAD6;
+      --accent-rose-soft-rgb: 235 218 214;
       --text-primary: #332724;
+      --text-primary-rgb: 51 39 36;
       --text-secondary: #6C5C56;
+      --text-secondary-rgb: 108 92 86;
       --border-subtle: 1px solid rgba(51, 39, 36, 0.08);
       --radius-md: 16px;
       --radius-lg: 24px;
@@ -86,6 +95,17 @@
       border: var(--border-subtle);
       border-radius: var(--radius-lg);
       box-shadow: 0 12px 32px -18px rgba(51, 39, 36, 0.12);
+    }
+
+    /* Гарантированно плотный и читаемый фон для плавающей карточки рейтинга */
+    .hero-rating-card {
+      background-color: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(51, 39, 36, 0.12);
+    }
+
+    .hero-rating-score {
+      background-color: rgba(235, 218, 214, 0.78);
+      color: #8E5246;
     }
 
     /* Арочная рамка для главного фото */
@@ -326,8 +346,8 @@
               </div>
 
               <!-- Плавающая карточка рейтинга -->
-              <div class="absolute -bottom-5 left-4 sm:-left-8 bg-surface/95 backdrop-blur-md border-subtle rounded-2xl px-5 py-3.5 shadow-float flex items-center gap-3.5">
-                <div class="w-11 h-11 rounded-xl bg-rose-soft/70 flex items-center justify-center text-rose font-serif text-xl font-bold">
+              <div class="hero-rating-card absolute -bottom-5 left-4 sm:-left-8 bg-surface/95 backdrop-blur-md rounded-2xl px-5 py-3.5 shadow-float flex items-center gap-3.5">
+                <div class="hero-rating-score w-11 h-11 rounded-xl flex items-center justify-center font-serif text-xl font-bold">
                   4.9
                 </div>
                 <div>
@@ -654,28 +674,28 @@
               <!-- Имя -->
               <div>
                 <label for="book-name" class="block text-xs font-semibold uppercase tracking-wider text-mocha mb-2">Ваше имя *</label>
-                <input id="book-name" name="name" type="text" required placeholder="Например, Анна" class="w-full px-4 py-3 rounded-2xl bg-cream border border-espresso/12 text-espresso text-sm focus:outline-none focus:ring-2 focus:ring-sage/50 focus:border-sage transition" />
+                <input id="book-name" name="name" type="text" required placeholder="Например, Анна" class="w-full px-4 py-3 rounded-2xl bg-cream border border-espresso/[0.12] text-espresso text-sm focus:outline-none focus:ring-2 focus:ring-sage/50 focus:border-sage transition" />
                 <p class="error-msg hidden text-xs text-rose mt-1.5">Пожалуйста, введите ваше имя.</p>
               </div>
 
               <!-- Телефон -->
               <div>
                 <label for="book-phone" class="block text-xs font-semibold uppercase tracking-wider text-mocha mb-2">Телефон *</label>
-                <input id="book-phone" name="phone" type="tel" required placeholder="+7 (___) ___-__-__" class="w-full px-4 py-3 rounded-2xl bg-cream border border-espresso/12 text-espresso text-sm focus:outline-none focus:ring-2 focus:ring-sage/50 focus:border-sage transition" />
+                <input id="book-phone" name="phone" type="tel" required placeholder="+7 (___) ___-__-__" class="w-full px-4 py-3 rounded-2xl bg-cream border border-espresso/[0.12] text-espresso text-sm focus:outline-none focus:ring-2 focus:ring-sage/50 focus:border-sage transition" />
                 <p class="error-msg hidden text-xs text-rose mt-1.5">Введите корректный номер телефона.</p>
               </div>
 
               <!-- Дата -->
               <div>
                 <label for="book-date" class="block text-xs font-semibold uppercase tracking-wider text-mocha mb-2">Дата *</label>
-                <input id="book-date" name="date" type="date" required class="w-full px-4 py-3 rounded-2xl bg-cream border border-espresso/12 text-espresso text-sm focus:outline-none focus:ring-2 focus:ring-sage/50 focus:border-sage transition" />
+                <input id="book-date" name="date" type="date" required class="w-full px-4 py-3 rounded-2xl bg-cream border border-espresso/[0.12] text-espresso text-sm focus:outline-none focus:ring-2 focus:ring-sage/50 focus:border-sage transition" />
                 <p class="error-msg hidden text-xs text-rose mt-1.5">Выберите дату визита.</p>
               </div>
 
               <!-- Время -->
               <div>
                 <label for="book-time" class="block text-xs font-semibold uppercase tracking-wider text-mocha mb-2">Время *</label>
-                <select id="book-time" name="time" required class="w-full px-4 py-3 rounded-2xl bg-cream border border-espresso/12 text-espresso text-sm focus:outline-none focus:ring-2 focus:ring-sage/50 focus:border-sage transition">
+                <select id="book-time" name="time" required class="w-full px-4 py-3 rounded-2xl bg-cream border border-espresso/[0.12] text-espresso text-sm focus:outline-none focus:ring-2 focus:ring-sage/50 focus:border-sage transition">
                   <option value="">Выберите время</option>
                   <option value="09:00">09:00</option>
                   <option value="10:30">10:30</option>
@@ -693,7 +713,7 @@
               <!-- Количество гостей -->
               <div>
                 <label for="book-guests" class="block text-xs font-semibold uppercase tracking-wider text-mocha mb-2">Количество гостей</label>
-                <select id="book-guests" name="guests" class="w-full px-4 py-3 rounded-2xl bg-cream border border-espresso/12 text-espresso text-sm focus:outline-none focus:ring-2 focus:ring-sage/50 focus:border-sage transition">
+                <select id="book-guests" name="guests" class="w-full px-4 py-3 rounded-2xl bg-cream border border-espresso/[0.12] text-espresso text-sm focus:outline-none focus:ring-2 focus:ring-sage/50 focus:border-sage transition">
                   <option value="1 гость">1 гость</option>
                   <option value="2 гостя" selected>2 гостя</option>
                   <option value="3 гостя">3 гостя</option>
@@ -705,7 +725,7 @@
               <!-- Пожелания -->
               <div>
                 <label for="book-note" class="block text-xs font-semibold uppercase tracking-wider text-mocha mb-2">Пожелания</label>
-                <input id="book-note" name="note" type="text" placeholder="Столик у окна, детское кресло..." class="w-full px-4 py-3 rounded-2xl bg-cream border border-espresso/12 text-espresso text-sm focus:outline-none focus:ring-2 focus:ring-sage/50 focus:border-sage transition" />
+                <input id="book-note" name="note" type="text" placeholder="Столик у окна, детское кресло..." class="w-full px-4 py-3 rounded-2xl bg-cream border border-espresso/[0.12] text-espresso text-sm focus:outline-none focus:ring-2 focus:ring-sage/50 focus:border-sage transition" />
               </div>
             </div>
 
@@ -874,10 +894,10 @@
         </div>
 
         <form id="order-form" class="space-y-3" novalidate>
-          <input id="order-name" type="text" required placeholder="Ваше имя" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-espresso/12 text-sm text-espresso focus:outline-none focus:ring-2 focus:ring-sage/50" />
+          <input id="order-name" type="text" required placeholder="Ваше имя" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-espresso/[0.12] text-sm text-espresso focus:outline-none focus:ring-2 focus:ring-sage/50" />
           <div class="grid grid-cols-2 gap-2.5">
-            <input id="order-phone" type="tel" required placeholder="+7 (___) ___-__-__" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-espresso/12 text-sm text-espresso focus:outline-none focus:ring-2 focus:ring-sage/50" />
-            <select id="order-time" class="w-full px-3 py-2.5 rounded-xl bg-cream border border-espresso/12 text-sm text-espresso focus:outline-none focus:ring-2 focus:ring-sage/50">
+            <input id="order-phone" type="tel" required placeholder="+7 (___) ___-__-__" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-espresso/[0.12] text-sm text-espresso focus:outline-none focus:ring-2 focus:ring-sage/50" />
+            <select id="order-time" class="w-full px-3 py-2.5 rounded-xl bg-cream border border-espresso/[0.12] text-sm text-espresso focus:outline-none focus:ring-2 focus:ring-sage/50">
               <option value="через 15 минут">Через 15 мин</option>
               <option value="через 30 минут">Через 30 мин</option>
               <option value="через 1 час">Через 1 час</option>
